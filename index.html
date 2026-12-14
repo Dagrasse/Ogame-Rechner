@@ -116,6 +116,36 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .trade{display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:.92rem}
 .trade div{font-family:var(--f-mono);font-size:.88rem}
 .reset{font:500 .78rem var(--f-body);background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+/* Geführter Ablauf */
+h2.step{display:flex;align-items:center;gap:10px;font-size:1.2rem}
+h2.step .num{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--panel);font-size:1rem;letter-spacing:0}
+h3 small{font-family:var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;font-size:.8rem;margin-left:6px}
+h3.first{margin-top:4px}
+.intro{margin-bottom:18px;border-left:4px solid var(--accent)}
+.introhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.steps{margin:0;padding-left:1.3em;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 24px}
+.steps li{padding-left:2px}
+.gloss{margin-top:10px;font-size:.88rem}
+.gloss summary{cursor:pointer;color:var(--accent);font-weight:600}
+.gloss dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0}
+.gloss dt{font-weight:600}.gloss dd{margin:0;color:var(--muted)}
+@media (max-width:560px){.gloss dl{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
+.optlbl{margin:18px 0 6px;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+details.more{border:1px solid var(--line);border-radius:6px;padding:0 12px;margin-top:8px;background:var(--bg)}
+details.more[open]{padding-bottom:12px}
+details.more>summary{cursor:pointer;padding:10px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";color:var(--accent);width:10px}
+details.more[open]>summary::before{content:"▾"}
+details.more>summary span{font:700 1rem var(--f-display);text-transform:uppercase;letter-spacing:.06em}
+details.more>summary small{color:var(--muted);font-size:.8rem}
+.tabpanel details.more{margin:12px 0}
+.tabs button{text-align:left}
+.tabs button .d{display:block;font:400 .72rem var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted);margin-top:1px}
+.answer{font-size:1.02rem;line-height:1.5;padding:12px 14px;border-radius:6px;background:var(--accent-soft);margin-bottom:16px}
+.answer:empty{display:none}
+.answer b{color:var(--fg)}
+.answer .lbl{display:block;color:var(--accent);margin-bottom:2px}
 </style>
 
 <style>
@@ -129,15 +159,35 @@ img{max-width:100%}
 <div class="wrap">
 <header>
   <h1>OGame <span>Sparrechner</span></h1>
-  <p>Forschungskosten gegen Produktion, Expeditionen und Ressourcenpakete rechnen. Standardmässig in Millionen: <code>1,5</code> heisst 1,5 Mio. Mit <code>k</code>, <code>m</code> oder <code>mrd</code> am Ende kannst du jederzeit eine andere Einheit nehmen.</p>
+  <p>Wie lange musst du für eine Forschung sparen, und lohnen sich Pakete, Booster oder der Händler? Der Rechner führt dich in vier Schritten zur Antwort.</p>
+  <button type="button" class="reset" id="introShow" hidden>Anleitung zeigen</button>
 </header>
+
+<section class="panel intro" id="intro">
+  <div class="introhead"><h2>So funktioniert's</h2><button type="button" class="reset" id="introHide">Ausblenden</button></div>
+  <ol class="steps">
+    <li><b>Daten holen:</b> Kopiere deine Produktion aus dem OGame Tracker in Schritt 1. Ohne Tracker trägst du sie in Schritt 2 von Hand ein.</li>
+    <li><b>Werte prüfen:</b> Stimmen Produktion und Vorrat? Was du eingibst, bleibt in diesem Browser gespeichert.</li>
+    <li><b>Ziel wählen:</b> Welche Forschung willst du auf welche Stufe bringen?</li>
+    <li><b>Antwort lesen:</b> Wähle unten rechts, was du wissen willst. Oben im Reiter steht die Antwort in einem Satz, darunter die Details.</li>
+  </ol>
+  <details class="gloss"><summary>Begriffe kurz erklärt</summary>
+    <dl>
+      <dt>Ressourcenpaket</dt><dd>Gegenstand, der dir sofort so viele Rohstoffe gibt, wie dein Imperium in z.&nbsp;B. 24 Stunden produziert.</dd>
+      <dt>Booster</dt><dd>Gegenstand, der die Minen <i>eines</i> Planeten für eine Zeit um 10–40&nbsp;% schneller macht.</dd>
+      <dt>Händler</dt><dd>Tauscht Rohstoffe gegeneinander, z.&nbsp;B. Metall gegen Kristall. Kostet Dunkle Materie (DM).</dd>
+      <dt>Engpass</dt><dd>Der Rohstoff, auf den du am längsten warten musst. Er bestimmt, wann du fertig bist.</dd>
+      <dt>Zahlen eingeben</dt><dd>Standardmässig in Millionen: <code>1,5</code> heisst 1,5 Mio. Mit <code>k</code>, <code>m</code> oder <code>mrd</code> am Ende nimmst du eine andere Einheit.</dd>
+    </dl>
+  </details>
+</section>
 
 <div class="grid">
   <!-- Eingaben -->
   <div class="stack">
     <section class="panel">
-      <h2>Aus OGame Tracker übernehmen</h2>
-      <p class="hint" style="margin:0 0 8px">Im Tracker die Tabelle markieren (Strg+A), kopieren (Strg+C) und hier einfügen. Geht mit <b>Imperium → Produktion</b> und <b>Expeditionen → Rohstofffunde → Menge → Tabelle</b>, einzeln oder beide nacheinander.</p>
+      <h2 class="step"><span class="num">1</span>Daten aus dem Tracker <small>empfohlen</small></h2>
+      <p class="hint" style="margin:0 0 8px">Im OGame Tracker die Seite <b>Imperium → Produktion</b> öffnen, alles markieren (Strg+A), kopieren (Strg+C) und hier einfügen (Strg+V). Damit kommen deine Produktion und deine Planeten rein.<br>Optional danach noch <b>Expeditionen → Rohstofffunde → Menge → Tabelle</b> genauso einfügen.</p>
       <textarea id="trkPaste" rows="3" placeholder="Hier einfügen…" spellcheck="false"></textarea>
       <div class="row" style="margin-top:8px;align-items:center">
         <button type="button" class="btn" id="trkBtn">Werte übernehmen</button>
@@ -146,40 +196,44 @@ img{max-width:100%}
       <div class="trkout" id="trkOut" hidden></div>
     </section>
     <section class="panel">
+      <h2 class="step"><span class="num">2</span>Deine Werte prüfen</h2>
       <div class="unitbar">
-        <span class="lbl">Rohstoffe eingeben in</span>
+        <span class="lbl">Zahlen eingeben in</span>
         <div class="seg" id="unitSeg"><button type="button" data-v="mrd" aria-pressed="false">Milliarden</button><button type="button" data-v="mio" aria-pressed="true">Millionen</button><button type="button" data-v="k" aria-pressed="false">Tausend</button><button type="button" data-v="exact" aria-pressed="false">Genau</button></div>
       </div>
       <p class="hint" id="unitHint" style="margin:0 0 12px"></p>
-      <h2>Produktion <small>pro Stunde, alle Planeten</small></h2>
+      <h3 class="first">Produktion <small>pro Stunde, alle Planeten zusammen</small></h3>
       <div class="res3">
         <div class="field"><label class="lbl-M" for="pM">Metall</label><input id="pM" type="text" inputmode="decimal" value="1,2"></div>
         <div class="field"><label class="lbl-K" for="pK">Kristall</label><input id="pK" type="text" inputmode="decimal" value="0,6"></div>
         <div class="field"><label class="lbl-D" for="pD">Deuterium</label><input id="pD" type="text" inputmode="decimal" value="0,3"></div>
       </div>
-      <div class="sub">
-        <h2>Expeditionen <small>Ø Ertrag pro Monat</small></h2>
+      <p class="hint">Kommt aus Schritt 1. Von Hand: in OGame unter Rohstoffe → Versorgungseinstellungen „Gesamt pro Stunde“, für alle Planeten zusammengezählt.</p>
+      <h3>Vorrat jetzt <small>was auf deinen Planeten liegt</small></h3>
+      <div class="res3">
+        <div class="field"><label class="lbl-M" for="sM">Metall</label><input id="sM" type="text" inputmode="decimal" value="20"></div>
+        <div class="field"><label class="lbl-K" for="sK">Kristall</label><input id="sK" type="text" inputmode="decimal" value="10"></div>
+        <div class="field"><label class="lbl-D" for="sD">Deuterium</label><input id="sD" type="text" inputmode="decimal" value="5"></div>
+      </div>
+      <p class="hint">Alle Planeten zusammen. Steht im Tracker oder in OGame unter Imperium.</p>
+
+      <p class="optlbl">Optional, nur ausfüllen, wenn du es nutzt:</p>
+      <details class="more">
+        <summary><span>Expeditionen</span><small>Rohstoffe, die du mit Expeditionen findest</small></summary>
         <div class="res3">
           <div class="field"><label class="lbl-M" for="eM">Metall</label><input id="eM" type="text" inputmode="decimal" value="3000"></div>
           <div class="field"><label class="lbl-K" for="eK">Kristall</label><input id="eK" type="text" inputmode="decimal" value="1500"></div>
           <div class="field"><label class="lbl-D" for="eD">Deuterium</label><input id="eD" type="text" inputmode="decimal" value="500"></div>
         </div>
+        <p class="hint">Durchschnittlicher Ertrag <b>pro Monat</b>. Er wird auf die Stunden verteilt (Ø 30,4 Tage = 730 h), das gibt pro Stunde: <span id="expoInfo"></span>. Keine Expeditionen? Dann alles auf 0.</p>
         <div class="row" style="margin-top:8px">
           <div class="field" style="flex:0 1 180px"><label for="eZ">Zuschlag nicht getrackt %</label><input id="eZ" type="text" inputmode="decimal" value="25"></div>
-          <p class="hint" style="flex:1 1 180px;margin:0">Für Expos, die du nicht im Tracker gespeichert hast. Wird auf die Werte links dazugerechnet.</p>
+          <p class="hint" style="flex:1 1 180px;margin:0">Für Expeditionen, die du nicht im Tracker gespeichert hast. Wird oben dazugerechnet.</p>
         </div>
-        <p class="hint">Gesamtertrag aller Expos in einem Monat. Wird gleichmässig auf die Stunden verteilt (Ø 30,4 Tage = 730 h): <span id="expoInfo"></span></p>
-      </div>
-      <div class="sub">
-        <h2>Vorrat jetzt</h2>
-        <div class="res3">
-          <div class="field"><label class="lbl-M" for="sM">Metall</label><input id="sM" type="text" inputmode="decimal" value="20"></div>
-          <div class="field"><label class="lbl-K" for="sK">Kristall</label><input id="sK" type="text" inputmode="decimal" value="10"></div>
-          <div class="field"><label class="lbl-D" for="sD">Deuterium</label><input id="sD" type="text" inputmode="decimal" value="5"></div>
-        </div>
-      </div>
-      <div class="sub">
-        <h2>Ressourcenpakete</h2>
+      </details>
+      <details class="more">
+        <summary><span>Ressourcenpakete</span><small>welche du hast und was sie kosten</small></summary>
+        <p class="hint" style="margin:0 0 8px">Ein Paket bringt so viele Stunden deiner Produktion, wie im Spiel draufsteht (meist 24). Bei Anzahl trägst du ein, wie viele du schon im Inventar hast.</p>
         <div class="res3">
           <div class="field"><label class="lbl-M" for="hM">Metall · Std.</label><input id="hM" type="text" inputmode="decimal" value="24"></div>
           <div class="field"><label class="lbl-K" for="hK">Kristall · Std.</label><input id="hK" type="text" inputmode="decimal" value="24"></div>
@@ -192,35 +246,38 @@ img{max-width:100%}
           <div class="field"><label for="hA">Komplettpaket · Std.</label><input id="hA" type="text" inputmode="decimal" value="24"></div>
           <div class="field"><label for="cA">Anzahl</label><input id="cA" type="text" inputmode="decimal" value="1"></div>
         </div>
-        <h2 style="margin-top:12px">Preis in Dunkler Materie</h2>
+        <p class="hint">Ein Paket bringt dir: <span id="pkgInfo"></span>. Ein Komplettpaket bringt alle drei: <span id="pkgAInfo"></span></p>
+        <h3>Preis im Shop <small>in Dunkler Materie (DM)</small></h3>
         <div class="res4">
           <div class="field"><label class="lbl-M" for="dM">Metall</label><input id="dM" type="text" inputmode="decimal" value="48.000"></div>
           <div class="field"><label class="lbl-K" for="dK">Kristall</label><input id="dK" type="text" inputmode="decimal" value="96.000"></div>
           <div class="field"><label class="lbl-D" for="dD">Deut</label><input id="dD" type="text" inputmode="decimal" value="114.000"></div>
           <div class="field"><label for="dA">Komplett</label><input id="dA" type="text" inputmode="decimal" value="" placeholder="?"></div>
         </div>
-        <p class="hint">Ein Paket = so viele Stunden deiner Produktion. Ein Paket bringt: <span id="pkgInfo"></span>. Ein Komplettpaket bringt alle drei: <span id="pkgAInfo"></span></p>
-      </div>
-      <div class="sub">
-        <h2>Händler <small>Kurs Metall : Kristall : Deut</small></h2>
+        <p class="hint">Nur nötig, wenn du wissen willst, welches Paket sich am meisten lohnt.</p>
+      </details>
+      <details class="more">
+        <summary><span>Händler</span><small>Rohstoffe gegen DM tauschen</small></summary>
+        <h3 class="first">Kurs <small>Metall : Kristall : Deut</small></h3>
         <div class="res3">
           <div class="field"><label class="lbl-M" for="rM">Metall</label><input id="rM" type="text" inputmode="decimal" value="3"></div>
           <div class="field"><label class="lbl-K" for="rK">Kristall</label><input id="rK" type="text" inputmode="decimal" value="2"></div>
           <div class="field"><label class="lbl-D" for="rD">Deuterium</label><input id="rD" type="text" inputmode="decimal" value="1"></div>
         </div>
+        <p class="hint">3 : 2 : 1 heisst: 3 Metall sind so viel wert wie 2 Kristall oder 1 Deut. Der Rechner nutzt den Kurs auch, um Kristall und Deut in Metall umzurechnen.</p>
         <div class="res3" style="margin-top:8px">
           <div class="field"><label for="tF">DM pro Händler</label><input id="tF" type="text" inputmode="decimal" value="3.500"></div>
           <div class="field"><label for="tL">Kursverlust %</label><input id="tL" type="text" inputmode="decimal" value="0"></div>
         </div>
-        <p class="hint">Der Händler kostet pro Aufruf DM. Sein Kurs schwankt: Kursverlust = wie viel schlechter als der Kurs oben du rechnen willst, z.&nbsp;B. 10.</p>
-        <h2 style="margin-top:12px">Speicher <small>Planet, auf dem du tauschst</small></h2>
+        <p class="hint">Der Händler kostet pro Aufruf DM. Sein Kurs schwankt: Mit Kursverlust 10 rechnest du 10&nbsp;% schlechter als den Kurs oben.</p>
+        <h3>Speicher <small>des Planeten, auf dem du tauschst</small></h3>
         <div class="res3">
           <div class="field"><label class="lbl-M" for="kM">Metall</label><input id="kM" type="text" inputmode="decimal" value="" placeholder="leer = egal"></div>
           <div class="field"><label class="lbl-K" for="kK">Kristall</label><input id="kK" type="text" inputmode="decimal" value="" placeholder="leer = egal"></div>
           <div class="field"><label class="lbl-D" for="kD">Deuterium</label><input id="kD" type="text" inputmode="decimal" value="" placeholder="leer = egal"></div>
         </div>
         <p class="hint">Was du beim Händler bekommst, passt nur bis zur Speichergrösse rein. Daraus rechnet der Rechner, wie oft du den Händler rufen musst. Annahme: Du leerst den Speicher vor jedem Aufruf.</p>
-      </div>
+      </details>
       <p class="example" id="exampleNote">Das sind Beispielwerte. Trag deine eigenen ein, sie werden in diesem Browser gespeichert.</p>
       <button class="reset" id="resetBtn" type="button">Auf Beispielwerte zurücksetzen</button>
     </section>
@@ -229,7 +286,7 @@ img{max-width:100%}
   <!-- Auswertung -->
   <div class="stack">
     <section class="panel">
-      <h2>Forschung</h2>
+      <h2 class="step"><span class="num">3</span>Welche Forschung?</h2>
       <div class="row">
         <div class="field" style="flex:3 1 220px"><label for="rs">Forschung</label><select id="rs"></select></div>
         <div class="field"><label for="lv0">Aktuelle Stufe</label><input id="lv0" type="number" min="0" max="60" value="14"></div>
@@ -244,75 +301,50 @@ img{max-width:100%}
     </section>
 
     <section class="panel">
+      <h2 class="step"><span class="num">4</span>Was willst du wissen?</h2>
       <div class="tabs" role="tablist">
-        <button role="tab" id="tab-save" aria-controls="p-save" aria-selected="true">Spardauer</button>
-        <button role="tab" id="tab-boost" aria-controls="p-boost" aria-selected="false">Booster vs. Paket</button>
-        <button role="tab" id="tab-pkg" aria-controls="p-pkg" aria-selected="false">Pakete für Forschung</button>
-        <button role="tab" id="tab-pl" aria-controls="p-pl" aria-selected="false">Booster je Planet</button>
+        <button role="tab" id="tab-save" aria-controls="p-save" aria-selected="true">Wie lange sparen?<span class="d">bis die Forschung bezahlt ist</span></button>
+        <button role="tab" id="tab-pkg" aria-controls="p-pkg" aria-selected="false">Pakete & Händler<span class="d">sofort bezahlen, wie viel DM?</span></button>
+        <button role="tab" id="tab-pl" aria-controls="p-pl" aria-selected="false">Wohin mit Boostern?<span class="d">bester Planet je Booster</span></button>
+        <button role="tab" id="tab-boost" aria-controls="p-boost" aria-selected="false">Booster oder Paket?<span class="d">was bringt mehr</span></button>
       </div>
 
-      <!-- Tab 1 -->
+      <!-- Tab: Spardauer -->
       <div class="tabpanel" id="p-save" role="tabpanel">
+        <div class="answer" id="ansSave"></div>
         <div class="headline">
           <div><div class="lbl">Fertig gespart in</div><div class="big" id="etaBig">–</div></div>
           <div class="meta" id="etaDate"></div>
         </div>
+        <p class="hint" style="margin:0 0 6px">Pro Rohstoff: was die Forschung kostet, was du schon hast, was fehlt und wie lange deine Produktion dafür braucht. Der markierte <b>Engpass</b> bestimmt, wann du fertig bist.</p>
         <div class="tblwrap"><table>
           <thead><tr><th>Rohstoff</th><th>Kosten</th><th>Hast du</th><th>Fehlt</th><th>Einnahmen/h</th><th>Dauer</th></tr></thead>
           <tbody id="saveBody"></tbody>
         </table></div>
-        <label class="check"><input type="checkbox" id="usePkg" checked> Pakete, die ich habe, einrechnen</label>
+        <label class="check"><input type="checkbox" id="usePkg" checked> Pakete, die ich schon habe, einrechnen</label>
+        <h3>Geht es schneller?</h3>
+        <p class="hint" style="margin:0">Vier Wege im Vergleich: mit oder ohne deine Pakete, mit oder ohne Händler. Der umrandete ist am schnellsten.</p>
         <div class="plans" id="saveGrid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
         <div class="note" id="saveNote"></div>
       </div>
 
-      <!-- Tab 2 -->
-      <div class="tabpanel" id="p-boost" role="tabpanel" hidden>
-        <div class="row" style="align-items:end;gap:12px">
-          <div class="field" style="flex:0 1 130px"><label for="dur">Laufzeit (Stunden)</label><input id="dur" type="text" inputmode="decimal" value="168"></div>
-          <div class="presets" id="durPresets" data-target="dur">
-            <button type="button" data-h="24">1 Tag</button><button type="button" data-h="168">7 Tage</button>
-            <button type="button" data-h="720">30 Tage</button><button type="button" data-h="2160">90 Tage</button>
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px;gap:12px">
-          <div class="field" style="flex:1 1 180px"><label for="pcts">Booster-Stufen in %</label><input id="pcts" type="text" value="10, 20, 30, 40"></div>
-          <div class="field" style="flex:0 0 auto"><span class="lbl">Vergleichen mit</span>
-            <div class="seg" id="cmpSeg"><button type="button" data-v="own" aria-pressed="true">Paket gleicher Art</button><button type="button" data-v="metal" aria-pressed="false">Metallpaket</button></div>
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px;gap:12px">
-          <div class="field" style="flex:1 1 240px"><label for="bPl">Booster auf Planet</label><select id="bPl"><option value="auto">Bester Planet je Rohstoff</option></select></div>
-        </div>
-        <p class="hint" id="plHint"></p>
-        <div class="tblwrap" style="margin-top:10px"><table>
-          <thead><tr><th>Booster</th><th class="t-M">Metall<span class="cell-sub" id="bhM"></span></th><th class="t-K">Kristall<span class="cell-sub" id="bhK"></span></th><th class="t-D">Deuterium<span class="cell-sub" id="bhD"></span></th></tr></thead>
-          <tbody id="boostBody"></tbody>
-        </table></div>
-        <div class="note" id="boostNote"></div>
-        <div id="plWrap" hidden>
-          <h3>Deine Planeten <small style="font-family:var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400">Produktion pro Stunde</small></h3>
-          <div class="tblwrap"><table>
-            <thead><tr><th>Planet</th><th class="t-M">Metall</th><th class="t-K">Kristall</th><th class="t-D">Deuterium</th></tr></thead>
-            <tbody id="plBody"></tbody>
-          </table></div>
-        </div>
-      </div>
-
-      <!-- Tab 3 -->
+      <!-- Tab: Pakete & Händler -->
       <div class="tabpanel" id="p-pkg" role="tabpanel" hidden>
+        <div class="answer" id="ansPkg"></div>
         <div class="row" style="gap:12px">
           <div class="field" style="flex:0 1 200px"><label for="waitD">Vorher noch sparen (Tage)</label><input id="waitD" type="text" inputmode="decimal" value="0"></div>
-          <p class="hint" style="flex:1 1 220px;margin:0">Bei 0 rechnet es nur mit deinem Vorrat. Mit z.&nbsp;B. 7 kommen Produktion und Expos von einer Woche dazu. Halbe Tage wie 1,5 gehen auch.</p>
+          <p class="hint" style="flex:1 1 220px;margin:0">0 = du willst jetzt sofort starten. Mit z.&nbsp;B. 7 kommen Produktion und Expeditionen von einer Woche dazu. Halbe Tage wie 1,5 gehen auch.</p>
         </div>
-        <h3 style="margin-top:16px" id="balHead">Bilanz</h3>
+        <h3 id="balHead">Bilanz</h3>
+        <p class="hint" style="margin:0 0 6px">Was du hast minus was die Forschung kostet. <span class="pos">Grün</span> = bleibt übrig, <span class="neg">rot</span> = fehlt noch. Überschüsse kannst du beim Händler gegen das tauschen, was fehlt.</p>
         <div class="tblwrap"><table>
           <thead><tr><th>Rohstoff</th><th>Vorrat</th><th>+ Sparen</th><th>+ Deine Pakete</th><th>− Kosten</th><th>Rest</th></tr></thead>
           <tbody id="balBody"></tbody>
         </table></div>
         <div class="plans" id="tradePlan"></div>
         <div class="note" id="balNote"></div>
-        <h3>Pakete</h3>
+        <h3>Wie viele Pakete fehlen?</h3>
+        <p class="hint" style="margin:0 0 6px">Falls du ohne Tauschen nur mit Paketen auffüllen willst.</p>
         <div class="headline" style="margin-top:6px">
           <div><div class="lbl">Pakete nötig</div><div class="big" id="pkgBig">–</div></div>
           <div class="meta" id="pkgMeta"></div>
@@ -322,7 +354,8 @@ img{max-width:100%}
           <tbody id="pkgBody"></tbody>
         </table></div>
         <div class="note" id="pkgNote"></div>
-        <h3>Kaufen oder umwandeln?</h3>
+        <h3>Was kostet am wenigsten DM?</h3>
+        <p class="hint" style="margin:0 0 6px">Braucht die Shop-Preise aus Schritt 2 → Ressourcenpakete. Je mehr Metall pro 1.000 DM, desto besser das Paket.</p>
         <div class="tblwrap"><table>
           <thead><tr><th>Paket</th><th>Inhalt</th><th>Wert in Metall</th><th>Preis DM</th><th>Metall pro 1.000 DM</th></tr></thead>
           <tbody id="dmBody"></tbody>
@@ -331,8 +364,10 @@ img{max-width:100%}
         <p class="hint" id="dmHint"></p>
       </div>
 
-      <!-- Tab 4 -->
+      <!-- Tab: Booster je Planet -->
       <div class="tabpanel" id="p-pl" role="tabpanel" hidden>
+        <div class="answer" id="ansPl"></div>
+        <p class="hint" style="margin:0 0 10px">Ein Booster wirkt immer nur auf <i>einem</i> Planeten. Hier siehst du, auf welchem Planeten welcher Booster am meisten bringt. Stell ein, welche Booster du hast:</p>
         <div class="row" style="align-items:end;gap:12px">
           <div class="field" style="flex:0 1 130px"><label for="bDur">Laufzeit (Stunden)</label><input id="bDur" type="text" inputmode="decimal" value="168"></div>
           <div class="presets" data-target="bDur">
@@ -344,22 +379,64 @@ img{max-width:100%}
           <div class="field" style="flex:0 1 200px"><label for="bPct">Einzel-Booster (M / K / D)</label><select id="bPct"><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 %</option></select></div>
           <div class="field" style="flex:0 1 200px"><label for="bPctA">Booster für alle 3</label><select id="bPctA"><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 %</option></select></div>
         </div>
-        <h3 style="margin-top:16px">Wirkungsanteil <small style="font-family:var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400">Anteil der Mine an der Produktion</small></h3>
-        <div class="res3">
-          <div class="field"><label class="lbl-M" for="fM">Metall %</label><input id="fM" type="text" inputmode="decimal" value="35"></div>
-          <div class="field"><label class="lbl-K" for="fK">Kristall %</label><input id="fK" type="text" inputmode="decimal" value="42"></div>
-          <div class="field"><label class="lbl-D" for="fD">Deuterium %</label><input id="fD" type="text" inputmode="decimal" value="38"></div>
-        </div>
-        <p class="hint">Ein Booster wirkt nur auf die Minenproduktion (gleiche Basis wie der Geologe). Crawler, Plasma, Lebensformen und Offiziere zählen nicht mit. Deinen Wert findest du in den Versorgungseinstellungen: Zeile der Mine ÷ Gesamt pro Stunde, oder Geologe × 10 ÷ Gesamt. Gilt auch für den Reiter „Booster vs. Paket“.</p>
-        <p class="hint" id="pl2Empty"><strong>Noch keine Planeten.</strong> Kopiere im Tracker <b>Imperium → Produktion</b> ins Import-Feld links, dann siehst du hier, wo welcher Booster am meisten bringt.</p>
+        <p class="hint" id="pl2Empty"><strong>Noch keine Planeten.</strong> Füg in Schritt 1 die Tabelle <b>Imperium → Produktion</b> aus dem Tracker ein, dann siehst du hier, wo welcher Booster am meisten bringt.</p>
         <div id="pl2Wrap" hidden>
           <div class="plans" id="pl2Best"></div>
-          <h3>Mehrertrag pro Planet <small style="font-family:var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400" id="pl2Sub"></small></h3>
+          <h3>Alle Planeten im Vergleich <small id="pl2Sub"></small></h3>
+          <p class="hint" style="margin:0 0 6px">Wie viel jeder Booster auf jedem Planeten zusätzlich bringt. Platz 1 = dort lohnt er sich am meisten.</p>
           <div class="tblwrap"><table>
             <thead><tr><th>Planet</th><th class="t-M">Metall</th><th class="t-K">Kristall</th><th class="t-D">Deuterium</th><th>Alle 3<span class="cell-sub">Wert in Metall</span></th></tr></thead>
             <tbody id="pl2Body"></tbody>
           </table></div>
           <div class="note" id="pl2Note"></div>
+        </div>
+        <details class="more">
+          <summary><span>Wirkungsanteil anpassen</span><small>für Fortgeschrittene</small></summary>
+          <p class="hint" style="margin:0 0 8px">Ein Booster wirkt nur auf die Mine selbst. Crawler, Plasma, Lebensformen und Offiziere werden nicht mitgeboostert. Hier steht, welcher Anteil deiner Produktion von der Mine kommt.</p>
+          <div class="res3">
+            <div class="field"><label class="lbl-M" for="fM">Metall %</label><input id="fM" type="text" inputmode="decimal" value="35"></div>
+            <div class="field"><label class="lbl-K" for="fK">Kristall %</label><input id="fK" type="text" inputmode="decimal" value="42"></div>
+            <div class="field"><label class="lbl-D" for="fD">Deuterium %</label><input id="fD" type="text" inputmode="decimal" value="38"></div>
+          </div>
+          <p class="hint">Deinen Wert findest du in OGame unter Rohstoffe → Versorgungseinstellungen: Zeile der Mine ÷ „Gesamt pro Stunde“ × 100. Gilt auch für den Reiter „Booster oder Paket?“.</p>
+        </details>
+      </div>
+
+      <!-- Tab: Booster oder Paket -->
+      <div class="tabpanel" id="p-boost" role="tabpanel" hidden>
+        <div class="answer" id="ansBoost"></div>
+        <p class="hint" style="margin:0 0 10px">Ein Paket gibt dir sofort Rohstoffe, ein Booster bringt über eine Zeit mehr Produktion. Die Tabelle zeigt, wie viele Pakete ein Booster in der gewählten Laufzeit wert ist. <span class="win">Grün</span> = der Booster bringt mehr als ein Paket.</p>
+        <div class="row" style="align-items:end;gap:12px">
+          <div class="field" style="flex:0 1 130px"><label for="dur">Laufzeit (Stunden)</label><input id="dur" type="text" inputmode="decimal" value="168"></div>
+          <div class="presets" id="durPresets" data-target="dur">
+            <button type="button" data-h="24">1 Tag</button><button type="button" data-h="168">7 Tage</button>
+            <button type="button" data-h="720">30 Tage</button><button type="button" data-h="2160">90 Tage</button>
+          </div>
+        </div>
+        <details class="more">
+          <summary><span>Weitere Einstellungen</span><small>Booster-Stufen, Planet, Vergleich</small></summary>
+          <div class="row" style="gap:12px">
+            <div class="field" style="flex:1 1 180px"><label for="pcts">Booster-Stufen in %</label><input id="pcts" type="text" value="10, 20, 30, 40"></div>
+            <div class="field" style="flex:0 0 auto"><span class="lbl">Vergleichen mit</span>
+              <div class="seg" id="cmpSeg"><button type="button" data-v="own" aria-pressed="true">Paket gleicher Art</button><button type="button" data-v="metal" aria-pressed="false">Metallpaket</button></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;gap:12px">
+            <div class="field" style="flex:1 1 240px"><label for="bPl">Booster auf Planet</label><select id="bPl"><option value="auto">Bester Planet je Rohstoff</option></select></div>
+          </div>
+        </details>
+        <p class="hint" id="plHint"></p>
+        <div class="tblwrap" style="margin-top:10px"><table>
+          <thead><tr><th>Booster</th><th class="t-M">Metall<span class="cell-sub" id="bhM"></span></th><th class="t-K">Kristall<span class="cell-sub" id="bhK"></span></th><th class="t-D">Deuterium<span class="cell-sub" id="bhD"></span></th></tr></thead>
+          <tbody id="boostBody"></tbody>
+        </table></div>
+        <div class="note" id="boostNote"></div>
+        <div id="plWrap" hidden>
+          <h3>Deine Planeten <small>Produktion pro Stunde</small></h3>
+          <div class="tblwrap"><table>
+            <thead><tr><th>Planet</th><th class="t-M">Metall</th><th class="t-K">Kristall</th><th class="t-D">Deuterium</th></tr></thead>
+            <tbody id="plBody"></tbody>
+          </table></div>
         </div>
       </div>
     </section>
@@ -472,7 +549,7 @@ function calc(){
     BP[k]=pl[k]*FS[k];BN[k]=pl.n;});
   R.forEach(k=>{$('bh'+k).textContent=BN[k]?BN[k]+' · '+sh(BP[k])+'/h':'';});
   $('plHint').innerHTML=PL.length?'Ein Booster wirkt nur auf einem Planeten. Gerechnet wird mit der Produktion des gewählten Planeten. Die Pakete richten sich nach deiner Gesamtproduktion.'
-    :'<strong>Achtung:</strong> Ohne Planetenliste rechnet der Booster hier mit deiner Gesamtproduktion, also zu hoch. Kopiere im Tracker <b>Imperium → Produktion</b> ins Import-Feld, dann kommen deine Planeten dazu.';
+    :'<strong>Achtung:</strong> Ohne Planetenliste rechnet der Booster hier mit deiner Gesamtproduktion, also zu hoch. Füg die Tabelle <b>Imperium → Produktion</b> aus dem Tracker in Schritt 1 ein, dann kommen deine Planeten dazu.';
   let html='';
   pcts.forEach(p=>{html+='<tr><td class="name">+'+pkFmt(p)+' %</td>'+R.map(k=>{const ex=BP[k]*p/100*Hd,rf=ref(k),r=rf>0?val(k,ex)/rf:0;
     return '<td>'+sh(ex)+'<span class="cell-sub '+(r>=1?'win':'lose')+'">≈ '+pkFmt(r)+' Pakete</span><div class="bar"><i class="c-'+k+'" style="width:'+Math.min(100,r*50)+'%"></i></div></td>';}).join('')+'</tr>';});
@@ -481,7 +558,7 @@ function calc(){
   $('boostNote').innerHTML='<p><strong>Ab welcher Laufzeit schlägt der Booster ein Paket?</strong></p>'+R.map(k=>'<p><span class="t-'+k+'">'+NAME[k]+(BN[k]?' ('+esc(BN[k])+')':'')+':</span> '+
     pcts.map(p=>{const perH=val(k,BP[k]*p/100);return '+'+pkFmt(p)+' % ab '+(perH>0?dur(ref(k)/perH):'∞');}).join(' · ')+'</p>').join('')+
     (cmp==='metal'?'<p>Kristall und Deut sind über den Händlerkurs in Metall umgerechnet.</p>':'')+
-    '<p class="hint" style="margin:0">Booster wirken nur auf die Minenproduktion. Gerechnet mit Wirkungsanteil '+R.map(k=>'<span class="t-'+k+'">'+pkFmt(FS[k]*100)+' %</span>').join(' · ')+' der Produktion, einstellbar im Reiter „Booster je Planet“.</p>';
+    '<p class="hint" style="margin:0">Booster wirken nur auf die Minenproduktion. Gerechnet mit Wirkungsanteil '+R.map(k=>'<span class="t-'+k+'">'+pkFmt(FS[k]*100)+' %</span>').join(' · ')+' der Produktion, einstellbar im Reiter „Wohin mit Boostern?“.</p>';
   $('plWrap').hidden=!PL.length;
   if(PL.length){const top={};R.forEach(k=>top[k]=Math.max(...PL.map(p=>p[k])));
     $('plBody').innerHTML=PL.map((p,i)=>'<tr'+(selPl==String(i)?' class="bott"':'')+'><td class="name">'+esc(p.n)+' <span class="cell-sub" style="display:inline">'+p.c+'</span></td>'+
@@ -507,7 +584,15 @@ function calc(){
     $('pl2Note').innerHTML='<p>Pro Planet läuft je Rohstoff nur ein Booster gleichzeitig. Hast du mehrere gleiche Booster, verteil sie nach den Plätzen: zuerst Platz 1, dann Platz 2 usw.</p>'+
       '<p>„Alle 3“ zählt Kristall und Deut über den Händlerkurs '+rt.M+':'+rt.K+':'+rt.D+' in Metall um, damit die Planeten vergleichbar sind.</p>'+
       '<p class="hint" style="margin:0">Gerechnet mit der Planetenproduktion aus dem Tracker × Wirkungsanteil. Der Anteil gilt für alle Planeten gleich. Hat ein Planet viel mehr Crawler oder Lebensform-Boni als die anderen, ist sein echter Booster-Ertrag tiefer.</p>';
-  }
+    const nm=t=>'<b>'+esc(PL[rank[t][0]].n)+'</b>',same=T.every(t=>rank[t][0]===rank.M[0]);
+    $('ansPl').innerHTML='<span class="lbl">Kurz gesagt</span>'+(same?'Leg deine Booster auf '+nm('M')+', dort bringt jeder Booster am meisten.'+(PL.length>1?' Hast du mehrere gleiche Booster, steht in den Karten unten, wohin die nächsten kommen.':'')
+      :'Leg den <span class="t-M">Metall-Booster</span> auf '+nm('M')+', den <span class="t-K">Kristall-Booster</span> auf '+nm('K')+
+      ' und den <span class="t-D">Deut-Booster</span> auf '+nm('D')+'. Ein Booster für alle 3 bringt am meisten auf '+nm('A')+'.');
+  } else $('ansPl').innerHTML='<span class="lbl">Zuerst Planeten holen</span>Füg in Schritt 1 die Tabelle <b>Imperium → Produktion</b> aus dem OGame Tracker ein. Dann steht hier, auf welchen Planeten du welchen Booster legen solltest.';
+  // Antwort: Booster oder Paket
+  {const ps=[...pcts].sort((a,b)=>a-b),perH=p=>val('M',BP.M*p/100),beH=p=>perH(p)>0?ref('M')/perH(p):Infinity,ok=ps.filter(p=>beH(p)<=Hd);
+    $('ansBoost').innerHTML=!ps.length||!(ref('M')>0)?'':'<span class="lbl">Kurz gesagt</span>Ein <span class="t-M">Metall-Booster</span> bringt mehr als ein '+(cmp==='own'?'Metallpaket':'Metallpaket')+', wenn er lange genug läuft: '+
+      ps.map(p=>'+'+pkFmt(p)+' % ab <b>'+dur(beH(p))+'</b>').join(', ')+'. Bei '+dur(Hd)+' Laufzeit '+(ok.length===ps.length?'lohnen sich <b>alle</b> Stufen.':ok.length?'lohnen sich nur <b>'+ok.map(p=>'+'+pkFmt(p)+' %').join(', ')+'</b>.':'lohnt sich <b>keine</b> Stufe, ein Paket bringt mehr.');}
 
   // Tab 3
   const wait=num('waitD')*24;let totNeed=0,totBuy=0;
@@ -621,6 +706,28 @@ function calc(){
     $('saveGrid').innerHTML=v.map(x=>cell(x[0],x[1],x[2],x[0]===mn)).join('');
   } else $('saveGrid').innerHTML='';
   $('saveNote').innerHTML='<p>Davon kommt pro Stunde aus Expos: '+expoShare+'.</p>';
+
+  // Antworten in einem Satz
+  const what='<b>'+esc(c.label||'die Forschung')+'</b>',pick='<span class="lbl">Noch keine Forschung gewählt</span>Wähle in Schritt 3 eine Forschung und die Zielstufe. Dann steht hier die Antwort.';
+  if(!tot){$('ansSave').innerHTML=pick;$('ansPkg').innerHTML=pick;}
+  else{
+    let s='<span class="lbl">Kurz gesagt</span>';
+    if(maxH===0) s+='Du kannst '+what+' <b>sofort</b> bezahlen.';
+    else if(!isFinite(maxH)) s+='Ohne Hilfe schaffst du '+what+' nie, weil du kein '+NAME[bott]+' produzierst.';
+    else s+='Mit deiner Produktion hast du die Rohstoffe für '+what+' in <b>'+dur(maxH)+'</b> zusammen ('+when(maxH)+'). Am längsten wartest du auf <span class="t-'+bott+'">'+NAME[bott]+'</span>.';
+    const alts=[[minH(true),'wenn du deine Pakete einlöst und beim Händler tauschst'],[noTradeH(true),'wenn du deine Pakete einlöst'],[minH(false),'wenn du beim Händler tauschst']];
+    const fast=alts.reduce((a,b)=>b[0]<a[0]?b:a);
+    if(isFinite(fast[0])&&fast[0]<maxH-Math.max(1,maxH*.05)) s+=fast[0]===0?' Du kannst aber <b>sofort</b> loslegen, '+fast[1]+'.':' Schneller geht es in <b>'+dur(fast[0])+'</b>, '+fast[1]+'.';
+    $('ansSave').innerHTML=s;
+    const when2=daysW>0?'nach '+pkFmt(daysW)+' Tagen Sparen':'jetzt';
+    let p='<span class="lbl">Kurz gesagt</span>';
+    if(!tr.need) p+='Du kannst '+what+' '+when2+' bezahlen, ganz ohne Händler und ohne neue Pakete.';
+    else if(tr.ok) p+='Du kannst '+what+' '+when2+' bezahlen, wenn du beim Händler tauschst: <b>'+callsOf(tr.list)+'× Händler = '+full(callsOf(tr.list)*feeT)+' DM</b>. Was du genau tauschen musst, steht unter der Bilanz.';
+    else{const m=Math.min(dmA,dmB);
+      p+=when2[0].toUpperCase()+when2.slice(1)+' reicht es auch mit Tauschen nicht. '+(isFinite(m)&&m>0?'Am günstigsten fehlt der Rest für <b>'+full(m)+' DM</b>: '+(dmA<=dmB?R.filter(k=>BUY[k]).map(k=>BUY[k]+'× '+NAME[k]+'paket').join(', '):nB+'× '+best.name+' und den Rest beim Händler tauschen')+'.'
+        :'Trag in Schritt 2 die Shop-Preise der Pakete ein, dann zeigt der Rechner, was am wenigsten DM kostet. Oder stell oben mehr Tage zum Sparen ein.');}
+    $('ansPkg').innerHTML=p;
+  }
 }
 
 // Speichern
@@ -639,6 +746,12 @@ function load(){try{let o=JSON.parse(localStorage.getItem(KEY)||'null');
   if(o.cmp)cmp=o.cmp;if(o.tab)curTab=o.tab;$('exampleNote').hidden=true;}catch(_){}}
 
 const TABS=['save','boost','pkg','pl'];
+// Anleitung ein-/ausblenden
+const INTROKEY='ogame-sparrechner-intro';
+function showIntro(v){$('intro').hidden=!v;$('introShow').hidden=v;try{localStorage.setItem(INTROKEY,v?'1':'0');}catch(_){}}
+$('introHide').addEventListener('click',()=>showIntro(false));
+$('introShow').addEventListener('click',()=>showIntro(true));
+try{if(localStorage.getItem(INTROKEY)==='0'){$('intro').hidden=true;$('introShow').hidden=false;}}catch(_){}
 function setTab(t){curTab=t;TABS.forEach(x=>{$('tab-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t;});}
 TABS.forEach(x=>$('tab-'+x).addEventListener('click',()=>{setTab(x);save();}));
 const UNITHINT={mrd:'Zahlen ohne Endung zählen als Milliarden, z. B. 1,5 = 1.500.000.000.',mio:'Zahlen ohne Endung zählen als Millionen, z. B. 1,2 = 1.200.000.',k:'Zahlen ohne Endung zählen als Tausend, z. B. 450 = 450.000.',exact:'Zahlen werden genau so genommen, z. B. 1.200.000.'};
