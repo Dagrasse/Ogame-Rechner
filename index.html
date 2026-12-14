@@ -248,6 +248,7 @@ img{max-width:100%}
         <button role="tab" id="tab-save" aria-controls="p-save" aria-selected="true">Spardauer</button>
         <button role="tab" id="tab-boost" aria-controls="p-boost" aria-selected="false">Booster vs. Paket</button>
         <button role="tab" id="tab-pkg" aria-controls="p-pkg" aria-selected="false">Pakete für Forschung</button>
+        <button role="tab" id="tab-pl" aria-controls="p-pl" aria-selected="false">Booster je Planet</button>
       </div>
 
       <!-- Tab 1 -->
@@ -269,7 +270,7 @@ img{max-width:100%}
       <div class="tabpanel" id="p-boost" role="tabpanel" hidden>
         <div class="row" style="align-items:end;gap:12px">
           <div class="field" style="flex:0 1 130px"><label for="dur">Laufzeit (Stunden)</label><input id="dur" type="text" inputmode="decimal" value="168"></div>
-          <div class="presets" id="durPresets">
+          <div class="presets" id="durPresets" data-target="dur">
             <button type="button" data-h="24">1 Tag</button><button type="button" data-h="168">7 Tage</button>
             <button type="button" data-h="720">30 Tage</button><button type="button" data-h="2160">90 Tage</button>
           </div>
@@ -328,6 +329,38 @@ img{max-width:100%}
         </table></div>
         <div class="plans" id="dmPlans"></div>
         <p class="hint" id="dmHint"></p>
+      </div>
+
+      <!-- Tab 4 -->
+      <div class="tabpanel" id="p-pl" role="tabpanel" hidden>
+        <div class="row" style="align-items:end;gap:12px">
+          <div class="field" style="flex:0 1 130px"><label for="bDur">Laufzeit (Stunden)</label><input id="bDur" type="text" inputmode="decimal" value="168"></div>
+          <div class="presets" data-target="bDur">
+            <button type="button" data-h="24">1 Tag</button><button type="button" data-h="168">7 Tage</button>
+            <button type="button" data-h="720">30 Tage</button><button type="button" data-h="2160">90 Tage</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;gap:12px">
+          <div class="field" style="flex:0 1 200px"><label for="bPct">Einzel-Booster (M / K / D)</label><select id="bPct"><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 %</option></select></div>
+          <div class="field" style="flex:0 1 200px"><label for="bPctA">Booster für alle 3</label><select id="bPctA"><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 %</option></select></div>
+        </div>
+        <h3 style="margin-top:16px">Wirkungsanteil <small style="font-family:var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400">Anteil der Mine an der Produktion</small></h3>
+        <div class="res3">
+          <div class="field"><label class="lbl-M" for="fM">Metall %</label><input id="fM" type="text" inputmode="decimal" value="35"></div>
+          <div class="field"><label class="lbl-K" for="fK">Kristall %</label><input id="fK" type="text" inputmode="decimal" value="42"></div>
+          <div class="field"><label class="lbl-D" for="fD">Deuterium %</label><input id="fD" type="text" inputmode="decimal" value="38"></div>
+        </div>
+        <p class="hint">Ein Booster wirkt nur auf die Minenproduktion (gleiche Basis wie der Geologe). Crawler, Plasma, Lebensformen und Offiziere zählen nicht mit. Deinen Wert findest du in den Versorgungseinstellungen: Zeile der Mine ÷ Gesamt pro Stunde, oder Geologe × 10 ÷ Gesamt. Gilt auch für den Reiter „Booster vs. Paket“.</p>
+        <p class="hint" id="pl2Empty"><strong>Noch keine Planeten.</strong> Kopiere im Tracker <b>Imperium → Produktion</b> ins Import-Feld links, dann siehst du hier, wo welcher Booster am meisten bringt.</p>
+        <div id="pl2Wrap" hidden>
+          <div class="plans" id="pl2Best"></div>
+          <h3>Mehrertrag pro Planet <small style="font-family:var(--f-body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400" id="pl2Sub"></small></h3>
+          <div class="tblwrap"><table>
+            <thead><tr><th>Planet</th><th class="t-M">Metall</th><th class="t-K">Kristall</th><th class="t-D">Deuterium</th><th>Alle 3<span class="cell-sub">Wert in Metall</span></th></tr></thead>
+            <tbody id="pl2Body"></tbody>
+          </table></div>
+          <div class="note" id="pl2Note"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -432,10 +465,11 @@ function calc(){
   // Tab 2
   const Hd=num('dur'),pcts=$('pcts').value.split(/[,;\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0);
   const ref=k=>cmp==='own'?pv[k]:pv.M, val=(k,x)=>cmp==='own'?x:x*W[k];
-  const BP={},BN={},selPl=$('bPl').value;
-  R.forEach(k=>{if(!PL.length){BP[k]=P[k];BN[k]='';return;}
+  const BP={},BN={},selPl=$('bPl').value,FS={};
+  R.forEach(k=>{const v=$('f'+k).value.trim();FS[k]=v===''?1:Math.min(100,num('f'+k))/100;});
+  R.forEach(k=>{if(!PL.length){BP[k]=P[k]*FS[k];BN[k]='';return;}
     let pl=selPl!=='auto'?PL[+selPl]:null; if(!pl) pl=PL.reduce((a,b)=>b[k]>a[k]?b:a);
-    BP[k]=pl[k];BN[k]=pl.n;});
+    BP[k]=pl[k]*FS[k];BN[k]=pl.n;});
   R.forEach(k=>{$('bh'+k).textContent=BN[k]?BN[k]+' · '+sh(BP[k])+'/h':'';});
   $('plHint').innerHTML=PL.length?'Ein Booster wirkt nur auf einem Planeten. Gerechnet wird mit der Produktion des gewählten Planeten. Die Pakete richten sich nach deiner Gesamtproduktion.'
     :'<strong>Achtung:</strong> Ohne Planetenliste rechnet der Booster hier mit deiner Gesamtproduktion, also zu hoch. Kopiere im Tracker <b>Imperium → Produktion</b> ins Import-Feld, dann kommen deine Planeten dazu.';
@@ -447,11 +481,33 @@ function calc(){
   $('boostNote').innerHTML='<p><strong>Ab welcher Laufzeit schlägt der Booster ein Paket?</strong></p>'+R.map(k=>'<p><span class="t-'+k+'">'+NAME[k]+(BN[k]?' ('+esc(BN[k])+')':'')+':</span> '+
     pcts.map(p=>{const perH=val(k,BP[k]*p/100);return '+'+pkFmt(p)+' % ab '+(perH>0?dur(ref(k)/perH):'∞');}).join(' · ')+'</p>').join('')+
     (cmp==='metal'?'<p>Kristall und Deut sind über den Händlerkurs in Metall umgerechnet.</p>':'')+
-    '<p class="hint" style="margin:0">Falls ein Booster im Spiel nur auf die Grundproduktion der Minen wirkt, ist sein Ertrag etwas tiefer als hier.</p>';
+    '<p class="hint" style="margin:0">Booster wirken nur auf die Minenproduktion. Gerechnet mit Wirkungsanteil '+R.map(k=>'<span class="t-'+k+'">'+pkFmt(FS[k]*100)+' %</span>').join(' · ')+' der Produktion, einstellbar im Reiter „Booster je Planet“.</p>';
   $('plWrap').hidden=!PL.length;
   if(PL.length){const top={};R.forEach(k=>top[k]=Math.max(...PL.map(p=>p[k])));
     $('plBody').innerHTML=PL.map((p,i)=>'<tr'+(selPl==String(i)?' class="bott"':'')+'><td class="name">'+esc(p.n)+' <span class="cell-sub" style="display:inline">'+p.c+'</span></td>'+
       R.map(k=>'<td>'+(p[k]===top[k]?'<span class="pill">Top</span> ':'')+sh(p[k])+'</td>').join('')+'</tr>').join('');}
+
+  // Tab 4: Booster je Planet
+  const bH=num('bDur'),bp=(parseFloat($('bPct').value)||0)/100,bpA=(parseFloat($('bPctA').value)||0)/100;
+  $('pl2Empty').hidden=!!PL.length;$('pl2Wrap').hidden=!PL.length;
+  if(PL.length){
+    const T=['M','K','D','A'],TN={M:'Metall-Booster',K:'Kristall-Booster',D:'Deut-Booster',A:'Booster für alle 3'};
+    const G=PL.map(p=>{const g={};R.forEach(k=>g[k]=p[k]*FS[k]*bp*bH);g.A=R.reduce((s,k)=>s+p[k]*FS[k]*bpA*bH*W[k],0);return g;});
+    const rank={};T.forEach(t=>{const ord=PL.map((_,i)=>i).sort((a,b)=>G[b][t]-G[a][t]);rank[t]=ord;});
+    const pos=(t,i)=>rank[t].indexOf(i)+1;
+    $('pl2Sub').textContent='in '+dur(bH)+', Einzel +'+pkFmt(bp*100)+' %, alle 3 +'+pkFmt(bpA*100)+' %';
+    $('pl2Body').innerHTML=PL.map((p,i)=>'<tr><td class="name">'+esc(p.n)+' <span class="cell-sub" style="display:inline">'+esc(p.c)+'</span></td>'+
+      T.map(t=>{const r=pos(t,i),v=G[i][t],mx=G[rank[t][0]][t];
+        const sub=t==='A'?R.map(k=>'<span class="t-'+k+'">'+sh(p[k]*FS[k]*bpA*bH)+'</span>').join(' · '):'+'+sh(p[t]*FS[t]*bp)+'/h';
+        return '<td>'+(r===1?'<span class="pill">Top</span> ':'')+'<strong>'+sh(v)+'</strong><span class="cell-sub">Platz '+r+' · '+sub+'</span>'+
+          '<div class="bar"><i class="'+(t==='A'?'c-K':'c-'+t)+'" style="width:'+(mx>0?v/mx*100:0)+'%;'+(t==='A'?'background:var(--accent)':'')+'"></i></div></td>';}).join('')+'</tr>').join('');
+    $('pl2Best').innerHTML=T.map(t=>{const b=rank[t][0],nx=rank[t].slice(1,4);
+      return '<div class="plan win-plan"><div class="lbl '+(t==='A'?'':'lbl-'+t)+'">'+TN[t]+'</div><div class="v">'+esc(PL[b].n)+'</div><p>+'+sh(G[b][t])+(t==='A'?' Metallwert':' '+NAME[t])+' in '+dur(bH)+
+        (nx.length?'<br>Danach: '+nx.map((i,j)=>(j+2)+'. '+esc(PL[i].n)+' ('+sh(G[i][t])+')').join(', '):'')+'</p></div>';}).join('');
+    $('pl2Note').innerHTML='<p>Pro Planet läuft je Rohstoff nur ein Booster gleichzeitig. Hast du mehrere gleiche Booster, verteil sie nach den Plätzen: zuerst Platz 1, dann Platz 2 usw.</p>'+
+      '<p>„Alle 3“ zählt Kristall und Deut über den Händlerkurs '+rt.M+':'+rt.K+':'+rt.D+' in Metall um, damit die Planeten vergleichbar sind.</p>'+
+      '<p class="hint" style="margin:0">Gerechnet mit der Planetenproduktion aus dem Tracker × Wirkungsanteil. Der Anteil gilt für alle Planeten gleich. Hat ein Planet viel mehr Crawler oder Lebensform-Boni als die anderen, ist sein echter Booster-Ertrag tiefer.</p>';
+  }
 
   // Tab 3
   const wait=num('waitD')*24;let totNeed=0,totBuy=0;
@@ -582,8 +638,9 @@ function load(){try{let o=JSON.parse(localStorage.getItem(KEY)||'null');
   ids.forEach(id=>{if(id in o){const e=$(id);if(e.type==='checkbox')e.checked=o[id];else e.value=o[id];}});
   if(o.cmp)cmp=o.cmp;if(o.tab)curTab=o.tab;$('exampleNote').hidden=true;}catch(_){}}
 
-function setTab(t){curTab=t;['save','boost','pkg'].forEach(x=>{$('tab-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t;});}
-['save','boost','pkg'].forEach(x=>$('tab-'+x).addEventListener('click',()=>{setTab(x);save();}));
+const TABS=['save','boost','pkg','pl'];
+function setTab(t){curTab=t;TABS.forEach(x=>{$('tab-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t;});}
+TABS.forEach(x=>$('tab-'+x).addEventListener('click',()=>{setTab(x);save();}));
 const UNITHINT={mrd:'Zahlen ohne Endung zählen als Milliarden, z. B. 1,5 = 1.500.000.000.',mio:'Zahlen ohne Endung zählen als Millionen, z. B. 1,2 = 1.200.000.',k:'Zahlen ohne Endung zählen als Tausend, z. B. 450 = 450.000.',exact:'Zahlen werden genau so genommen, z. B. 1.200.000.'};
 
 // Import aus OGame Tracker
@@ -630,13 +687,13 @@ function setUnit(v){unit=v;document.querySelectorAll('#unitSeg button').forEach(
 document.querySelectorAll('#unitSeg button').forEach(b=>b.addEventListener('click',()=>{setUnit(b.dataset.v);calc();save();}));
 function setCmp(v){cmp=v;document.querySelectorAll('#cmpSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
 document.querySelectorAll('#cmpSeg button').forEach(b=>b.addEventListener('click',()=>{setCmp(b.dataset.v);calc();save();}));
-document.querySelectorAll('#durPresets button').forEach(b=>b.addEventListener('click',()=>{$('dur').value=b.dataset.h;calc();save();}));
+document.querySelectorAll('.presets[data-target] button').forEach(b=>b.addEventListener('click',()=>{$(b.parentElement.dataset.target).value=b.dataset.h;calc();save();}));
 document.addEventListener('input',e=>{if(e.target.matches('input,select')){calc();save();$('exampleNote').hidden=true;}});
 document.addEventListener('change',e=>{if(e.target.matches('input,select')){calc();save();}});
 $('resetBtn').addEventListener('click',()=>{ids.forEach(id=>{const e=$(id);if(e.type==='checkbox')e.checked=defaults[id];else e.value=defaults[id];});
   PL=[];fillPl();setCmp('own');setUnit('mio');try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY);}catch(_){} $('exampleNote').hidden=false;calc();});
 
-load();setTab(['save','boost','pkg'].includes(curTab)?curTab:'save');setCmp(cmp);setUnit(unit);calc();
+load();setTab(TABS.includes(curTab)?curTab:'save');setCmp(cmp);setUnit(unit);calc();
 })();
 </script>
 
