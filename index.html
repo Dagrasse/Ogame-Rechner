@@ -204,16 +204,16 @@ img{max-width:100%}
       <p class="hint" id="unitHint" style="margin:0 0 12px"></p>
       <h3 class="first">Produktion <small>pro Stunde, alle Planeten zusammen</small></h3>
       <div class="res3">
-        <div class="field"><label class="lbl-M" for="pM">Metall</label><input id="pM" type="text" inputmode="decimal" value="1,2"></div>
-        <div class="field"><label class="lbl-K" for="pK">Kristall</label><input id="pK" type="text" inputmode="decimal" value="0,6"></div>
-        <div class="field"><label class="lbl-D" for="pD">Deuterium</label><input id="pD" type="text" inputmode="decimal" value="0,3"></div>
+        <div class="field"><label class="lbl-M" for="pM">Metall</label><input id="pM" type="text" inputmode="decimal" value="0"></div>
+        <div class="field"><label class="lbl-K" for="pK">Kristall</label><input id="pK" type="text" inputmode="decimal" value="0"></div>
+        <div class="field"><label class="lbl-D" for="pD">Deuterium</label><input id="pD" type="text" inputmode="decimal" value="0"></div>
       </div>
       <p class="hint">Kommt aus Schritt 1. Von Hand: in OGame unter Rohstoffe → Versorgungseinstellungen „Gesamt pro Stunde“, für alle Planeten zusammengezählt.</p>
       <h3>Vorrat jetzt <small>was auf deinen Planeten liegt</small></h3>
       <div class="res3">
-        <div class="field"><label class="lbl-M" for="sM">Metall</label><input id="sM" type="text" inputmode="decimal" value="20"></div>
-        <div class="field"><label class="lbl-K" for="sK">Kristall</label><input id="sK" type="text" inputmode="decimal" value="10"></div>
-        <div class="field"><label class="lbl-D" for="sD">Deuterium</label><input id="sD" type="text" inputmode="decimal" value="5"></div>
+        <div class="field"><label class="lbl-M" for="sM">Metall</label><input id="sM" type="text" inputmode="decimal" value="0"></div>
+        <div class="field"><label class="lbl-K" for="sK">Kristall</label><input id="sK" type="text" inputmode="decimal" value="0"></div>
+        <div class="field"><label class="lbl-D" for="sD">Deuterium</label><input id="sD" type="text" inputmode="decimal" value="0"></div>
       </div>
       <p class="hint">Alle Planeten zusammen. Steht im Tracker oder in OGame unter Imperium.</p>
 
@@ -221,13 +221,13 @@ img{max-width:100%}
       <details class="more">
         <summary><span>Expeditionen</span><small>Rohstoffe, die du mit Expeditionen findest</small></summary>
         <div class="res3">
-          <div class="field"><label class="lbl-M" for="eM">Metall</label><input id="eM" type="text" inputmode="decimal" value="3000"></div>
-          <div class="field"><label class="lbl-K" for="eK">Kristall</label><input id="eK" type="text" inputmode="decimal" value="1500"></div>
-          <div class="field"><label class="lbl-D" for="eD">Deuterium</label><input id="eD" type="text" inputmode="decimal" value="500"></div>
+          <div class="field"><label class="lbl-M" for="eM">Metall</label><input id="eM" type="text" inputmode="decimal" value="0"></div>
+          <div class="field"><label class="lbl-K" for="eK">Kristall</label><input id="eK" type="text" inputmode="decimal" value="0"></div>
+          <div class="field"><label class="lbl-D" for="eD">Deuterium</label><input id="eD" type="text" inputmode="decimal" value="0"></div>
         </div>
         <p class="hint">Durchschnittlicher Ertrag <b>pro Monat</b>. Er wird auf die Stunden verteilt (Ø 30,4 Tage = 730 h), das gibt pro Stunde: <span id="expoInfo"></span>. Keine Expeditionen? Dann alles auf 0.</p>
         <div class="row" style="margin-top:8px">
-          <div class="field" style="flex:0 1 180px"><label for="eZ">Zuschlag nicht getrackt %</label><input id="eZ" type="text" inputmode="decimal" value="25"></div>
+          <div class="field" style="flex:0 1 180px"><label for="eZ">Zuschlag nicht getrackt %</label><input id="eZ" type="text" inputmode="decimal" value="0"></div>
           <p class="hint" style="flex:1 1 180px;margin:0">Für Expeditionen, die du nicht im Tracker gespeichert hast. Wird oben dazugerechnet.</p>
         </div>
       </details>
@@ -238,13 +238,13 @@ img{max-width:100%}
           <div class="field"><label class="lbl-M" for="hM">Metall · Std.</label><input id="hM" type="text" inputmode="decimal" value="24"></div>
           <div class="field"><label class="lbl-K" for="hK">Kristall · Std.</label><input id="hK" type="text" inputmode="decimal" value="24"></div>
           <div class="field"><label class="lbl-D" for="hD">Deut · Std.</label><input id="hD" type="text" inputmode="decimal" value="24"></div>
-          <div class="field"><label class="lbl-M" for="cM">Anzahl</label><input id="cM" type="text" inputmode="decimal" value="3"></div>
-          <div class="field"><label class="lbl-K" for="cK">Anzahl</label><input id="cK" type="text" inputmode="decimal" value="2"></div>
+          <div class="field"><label class="lbl-M" for="cM">Anzahl</label><input id="cM" type="text" inputmode="decimal" value="0"></div>
+          <div class="field"><label class="lbl-K" for="cK">Anzahl</label><input id="cK" type="text" inputmode="decimal" value="0"></div>
           <div class="field"><label class="lbl-D" for="cD">Anzahl</label><input id="cD" type="text" inputmode="decimal" value="0"></div>
         </div>
         <div class="row" style="margin-top:8px">
           <div class="field"><label for="hA">Komplettpaket · Std.</label><input id="hA" type="text" inputmode="decimal" value="24"></div>
-          <div class="field"><label for="cA">Anzahl</label><input id="cA" type="text" inputmode="decimal" value="1"></div>
+          <div class="field"><label for="cA">Anzahl</label><input id="cA" type="text" inputmode="decimal" value="0"></div>
         </div>
         <p class="hint">Ein Paket bringt dir: <span id="pkgInfo"></span>. Ein Komplettpaket bringt alle drei: <span id="pkgAInfo"></span></p>
         <h3>Preis im Shop <small>in Dunkler Materie (DM)</small></h3>
@@ -278,8 +278,8 @@ img{max-width:100%}
         </div>
         <p class="hint">Was du beim Händler bekommst, passt nur bis zur Speichergrösse rein. Daraus rechnet der Rechner, wie oft du den Händler rufen musst. Annahme: Du leerst den Speicher vor jedem Aufruf.</p>
       </details>
-      <p class="example" id="exampleNote">Das sind Beispielwerte. Trag deine eigenen ein, sie werden in diesem Browser gespeichert.</p>
-      <button class="reset" id="resetBtn" type="button">Auf Beispielwerte zurücksetzen</button>
+      <p class="example" id="exampleNote">Noch alles auf 0: Hol deine Werte in Schritt 1 aus dem Tracker oder trag sie hier ein. Sie werden in diesem Browser gespeichert.</p>
+      <button class="reset" id="resetBtn" type="button">Alles auf 0 zurücksetzen</button>
     </section>
   </div>
 
@@ -289,8 +289,8 @@ img{max-width:100%}
       <h2 class="step"><span class="num">3</span>Welche Forschung?</h2>
       <div class="row">
         <div class="field" style="flex:3 1 220px"><label for="rs">Forschung</label><select id="rs"></select></div>
-        <div class="field"><label for="lv0">Aktuelle Stufe</label><input id="lv0" type="number" min="0" max="60" value="14"></div>
-        <div class="field"><label for="lv1">Zielstufe</label><input id="lv1" type="number" min="1" max="60" value="15"></div>
+        <div class="field"><label for="lv0">Aktuelle Stufe</label><input id="lv0" type="number" min="0" max="60" value="0"></div>
+        <div class="field"><label for="lv1">Zielstufe</label><input id="lv1" type="number" min="0" max="60" value="0"></div>
       </div>
       <div id="customBox" class="res3" style="margin-top:8px" hidden>
         <div class="field"><label class="lbl-M" for="xM">Metall</label><input id="xM" type="text" inputmode="decimal" value="0"></div>
@@ -591,7 +591,7 @@ function calc(){
   } else $('ansPl').innerHTML='<span class="lbl">Zuerst Planeten holen</span>Füg in Schritt 1 die Tabelle <b>Imperium → Produktion</b> aus dem OGame Tracker ein. Dann steht hier, auf welchen Planeten du welchen Booster legen solltest.';
   // Antwort: Booster oder Paket
   {const ps=[...pcts].sort((a,b)=>a-b),perH=p=>val('M',BP.M*p/100),beH=p=>perH(p)>0?ref('M')/perH(p):Infinity,ok=ps.filter(p=>beH(p)<=Hd);
-    $('ansBoost').innerHTML=!ps.length||!(ref('M')>0)?'':'<span class="lbl">Kurz gesagt</span>Ein <span class="t-M">Metall-Booster</span> bringt mehr als ein '+(cmp==='own'?'Metallpaket':'Metallpaket')+', wenn er lange genug läuft: '+
+    $('ansBoost').innerHTML=!R.some(k=>P[k]>0)?'<span class="lbl">Noch keine Produktion</span>Hol deine Produktion in Schritt 1 aus dem Tracker oder trag sie in Schritt 2 ein.':!ps.length||!(ref('M')>0)?'':'<span class="lbl">Kurz gesagt</span>Ein <span class="t-M">Metall-Booster</span> bringt mehr als ein '+(cmp==='own'?'Metallpaket':'Metallpaket')+', wenn er lange genug läuft: '+
       ps.map(p=>'+'+pkFmt(p)+' % ab <b>'+dur(beH(p))+'</b>').join(', ')+'. Bei '+dur(Hd)+' Laufzeit '+(ok.length===ps.length?'lohnen sich <b>alle</b> Stufen.':ok.length?'lohnen sich nur <b>'+ok.map(p=>'+'+pkFmt(p)+' %').join(', ')+'</b>.':'lohnt sich <b>keine</b> Stufe, ein Paket bringt mehr.');}
 
   // Tab 3
@@ -713,6 +713,7 @@ function calc(){
   else{
     let s='<span class="lbl">Kurz gesagt</span>';
     if(maxH===0) s+='Du kannst '+what+' <b>sofort</b> bezahlen.';
+    else if(!R.some(k=>inc[k]>0)) s='<span class="lbl">Noch keine Produktion</span>Hol deine Produktion in Schritt 1 aus dem Tracker oder trag sie in Schritt 2 ein. Dann steht hier, wie lange du sparen musst.';
     else if(!isFinite(maxH)) s+='Ohne Hilfe schaffst du '+what+' nie, weil du kein '+NAME[bott]+' produzierst.';
     else s+='Mit deiner Produktion hast du die Rohstoffe für '+what+' in <b>'+dur(maxH)+'</b> zusammen ('+when(maxH)+'). Am längsten wartest du auf <span class="t-'+bott+'">'+NAME[bott]+'</span>.';
     const alts=[[minH(true),'wenn du deine Pakete einlöst und beim Händler tauschst'],[noTradeH(true),'wenn du deine Pakete einlöst'],[minH(false),'wenn du beim Händler tauschst']];
@@ -726,7 +727,7 @@ function calc(){
     else{const m=Math.min(dmA,dmB);
       p+=when2[0].toUpperCase()+when2.slice(1)+' reicht es auch mit Tauschen nicht. '+(isFinite(m)&&m>0?'Am günstigsten fehlt der Rest für <b>'+full(m)+' DM</b>: '+(dmA<=dmB?R.filter(k=>BUY[k]).map(k=>BUY[k]+'× '+NAME[k]+'paket').join(', '):nB+'× '+best.name+' und den Rest beim Händler tauschen')+'.'
         :'Trag in Schritt 2 die Shop-Preise der Pakete ein, dann zeigt der Rechner, was am wenigsten DM kostet. Oder stell oben mehr Tage zum Sparen ein.');}
-    $('ansPkg').innerHTML=p;
+    $('ansPkg').innerHTML=R.some(k=>P[k]>0)?p:'<span class="lbl">Noch keine Produktion</span>Pakete bringen Stunden deiner Produktion. Hol sie zuerst in Schritt 1 aus dem Tracker oder trag sie in Schritt 2 ein.';
   }
 }
 
